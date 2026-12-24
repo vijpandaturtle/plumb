@@ -48,7 +48,9 @@ def fit(x: torch.Tensor, y: torch.Tensor, *, weight_decay: float = 1e-2, steps: 
 def balanced_accuracy(pred: torch.Tensor, y: torch.Tensor) -> float:
     """Mean of the accuracy on each class, so a lopsided test set can't flatter a probe."""
     correct = pred.float() == y
-    return (correct[y == 1].float().mean() + correct[y == 0].float().mean()).item() / 2
+    pos, neg = int((y == 1).sum()), int((y == 0).sum())
+    # One division of whole numbers, so that equal scores compare as equal when layers tie.
+    return (int(correct[y == 1].sum()) * neg + int(correct[y == 0].sum()) * pos) / (2 * pos * neg)
 
 
 def cross_validate(x: torch.Tensor, y: torch.Tensor, *, n_folds: int, weight_decay: float,

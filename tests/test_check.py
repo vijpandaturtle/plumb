@@ -10,6 +10,7 @@ import pytest
 import torch
 
 import plumb
+from plumb.probe import balanced_accuracy
 
 D = 32
 
@@ -105,6 +106,14 @@ def test_tied_layers_are_split_by_confidence_not_by_order(seed):
     assert r.test_accuracy > check(thin, Y, thin_test, YT).test_accuracy
     # The order of the layers makes no difference.
     assert check(torch.stack([broad, thin]), Y, torch.stack([broad_test, thin_test]), YT).layer == 0
+
+
+def test_equal_scores_compare_as_equal():
+    y = torch.tensor([1.0] * 40 + [0.0] * 40)
+    for total in range(81):
+        scores = {balanced_accuracy(torch.tensor([i < tp for i in range(40)] + [i >= total - tp for i in range(40)]), y)
+                  for tp in range(max(0, total - 40), min(40, total) + 1)}
+        assert len(scores) == 1
 
 
 def test_a_tie_break_never_overrides_accuracy():
