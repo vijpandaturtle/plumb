@@ -10,7 +10,15 @@ keywords = ["interpretability", "probing", "ai-safety", "monitoring"]
 dependencies = ["torch>=2.4"]
 
 [project.optional-dependencies]
+# Reading activations from Hugging Face models, and probe files. This datasets version refuses pickles.
+hf = ["transformers>=5", "safetensors>=0.5", "huggingface_hub>=1", "datasets>=5.2"]
+modal = ["plumb-interp[hf]", "modal>=1.7"]
+ui = ["plumb-interp[hf]", "gradio>=6"]
 dev = ["pytest", "numpy"]
+all = ["plumb-interp[modal,ui,dev]", "httpx", "starlette>=0.40"]
+
+[project.scripts]
+plumb = "plumb.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -21,3 +29,5 @@ packages = ["src/plumb"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["network: downloads a real model; run with -m network"]
+addopts = "-m 'not network'"
